@@ -93,8 +93,9 @@
 - [x] ngrok
 - [x] go installation
 - [x] nodejs and npm via nvm
-- [x] npm global packages (opencode-ai, @openai/codex)
+- [x] OpenCode (via curl)
 - [x] Claude Code (via curl)
+- [x] Codex CLI (via curl)
 - [x] Antigravity CLI (via curl)
 - [x] CLIProxyAPI + claudex/claudexed (Claude Code TUI on Codex models, ~/.local/bin/cliproxyapi, user systemd service)
 - [x] google chrome

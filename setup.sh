@@ -1327,8 +1327,6 @@ setup_development_tools() {
 
     # Install global npm packages
     local npm_packages=(
-        "opencode-ai"
-        "@openai/codex"
     )
 
     for pkg in "${npm_packages[@]}"; do
@@ -1340,6 +1338,24 @@ setup_development_tools() {
         fi
     done
 
+    # Remove deprecated npm packages if present (superseded by standalone curl installers)
+    for deprecated_pkg in "opencode-ai" "@openai/codex"; do
+        if run_silent bash -c "source \"$HOME/.nvm/nvm.sh\" && npm list -g \"$deprecated_pkg\" >/dev/null 2>&1"; then
+            run_silent bash -c "source \"$HOME/.nvm/nvm.sh\" && npm uninstall -g \"$deprecated_pkg\""
+        fi
+    done
+
+    # Install OpenCode via curl
+    if [ ! -x "$(command -v opencode)" ]; then
+        if run_silent bash -c "curl -fsSL https://opencode.ai/install | bash"; then
+            print_status "install opencode"
+        else
+            print_status "install opencode"
+        fi
+    else
+        print_status "install opencode" skip
+    fi
+
     # Install Claude Code via curl
     if [ ! -x "$(command -v claude)" ]; then
         if run_silent bash -c "curl -fsSL https://claude.ai/install.sh | bash"; then
@@ -1349,6 +1365,17 @@ setup_development_tools() {
         fi
     else
         print_status "install claude" skip
+    fi
+
+    # Install Codex CLI via curl
+    if [ ! -x "$(command -v codex)" ]; then
+        if run_silent bash -c "export CODEX_NON_INTERACTIVE=1 && curl -fsSL https://chatgpt.com/codex/install.sh | sh"; then
+            print_status "install codex"
+        else
+            print_status "install codex"
+        fi
+    else
+        print_status "install codex" skip
     fi
 
     # Install Antigravity CLI via curl

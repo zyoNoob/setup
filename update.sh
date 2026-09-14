@@ -9,7 +9,7 @@ LOG_FILE="/tmp/update_$(date +%Y%m%d_%H%M%S).log"
 touch "$LOG_FILE"
 
 # Make sure user-installed binaries are in PATH
-export PATH="$HOME/bin:$HOME/.local/bin:$HOME/go/bin:$HOME/.cargo/bin:/usr/local/go/bin:/usr/local/bin:$PATH"
+export PATH="$HOME/bin:$HOME/.local/bin:$HOME/.opencode/bin:$HOME/go/bin:$HOME/.cargo/bin:/usr/local/go/bin:/usr/local/bin:$PATH"
 
 # Timestamp helper
 timestamp() {
@@ -530,6 +530,18 @@ main() {
         print_status "update nodejs and global packages" "skip (not installed)"
     fi
 
+    # OpenCode
+    if command -v opencode &>/dev/null; then
+        log_to_both "Updating OpenCode..."
+        if run_silent bash -c "curl -fsSL https://opencode.ai/install | bash"; then
+            print_status "update opencode"
+        else
+            print_status "update opencode"
+        fi
+    else
+        print_status "update opencode" "skip (not installed)"
+    fi
+
     # Claude Code
     if command -v claude &>/dev/null; then
         log_to_both "Updating Claude Code..."
@@ -540,6 +552,18 @@ main() {
         fi
     else
         print_status "update claude code" "skip (not installed)"
+    fi
+
+    # Codex CLI
+    if command -v codex &>/dev/null; then
+        log_to_both "Updating Codex CLI..."
+        if run_silent bash -c "export CODEX_NON_INTERACTIVE=1 && curl -fsSL https://chatgpt.com/codex/install.sh | sh"; then
+            print_status "update codex"
+        else
+            print_status "update codex"
+        fi
+    else
+        print_status "update codex" "skip (not installed)"
     fi
 
     # Antigravity CLI
