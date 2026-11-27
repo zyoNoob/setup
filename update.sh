@@ -156,6 +156,46 @@ cliproxyapi_fetch() {
     return $rc
 }
 
+# Discord client helpers (mirrors setup.sh). Vesktop and Discord ship as .deb
+# packages with no apt repo, so apt upgrade never sees new releases.
+discord_client_latest_version() {
+    case "$1" in
+        vesktop )
+            curl -fsSL "https://api.github.com/repos/Vencord/Vesktop/releases/latest" \
+                | grep -Po '"tag_name": *"v?\K[^"]*' | grep . ;;
+        discord )
+            curl -fsSL "https://discord.com/api/updates/stable?platform=linux" \
+                | grep -Po '"name": *"\K[^"]*' | grep . ;;
+        * ) return 1 ;;
+    esac
+}
+
+discord_client_deb_url() {
+    case "$1" in
+        vesktop )
+            local arch
+            arch=$(dpkg --print-architecture) || return 1
+            curl -fsSL "https://api.github.com/repos/Vencord/Vesktop/releases/latest" \
+                | grep -Po '"browser_download_url": *"\K[^"]*_'"$arch"'\.deb(?=")' \
+                | head -n 1 | grep . ;;
+        discord )
+            echo "https://discord.com/api/download?platform=linux&format=deb" ;;
+        * ) return 1 ;;
+    esac
+}
+
+install_deb_from_url() {
+    local url="$1" tmp rc=1
+    tmp=$(mktemp -d) || return 1
+    # apt's _apt sandbox user must be able to read the file
+    chmod 755 "$tmp"
+    if curl -fsSL "$url" -o "$tmp/package.deb"; then
+        sudo DEBIAN_FRONTEND=noninteractive apt install -y "$tmp/package.deb" && rc=0
+    fi
+    rm -rf "$tmp"
+    return $rc
+}
+
 setup_nvidia_pinning() {
     log_to_both "# NVIDIA Driver Pinning Configuration"
     
@@ -676,6 +716,32 @@ main() {
     else
         print_status "update aws cli" "skip (not installed)"
     fi
+
+    # Discord clients (Vesktop / Discord .deb)
+    local client installed_ver latest_ver deb_url
+    for client in vesktop discord; do
+        # Removed packages linger in "deinstall ok config-files" with a version
+        installed_ver=$(dpkg-query -W -f='${Status}|${Version}' "$client" 2>/dev/null)
+        case "$installed_ver" in
+            "install ok installed|"* ) installed_ver="${installed_ver#*|}" ;;
+            * ) installed_ver="" ;;
+        esac
+        if [ -z "$installed_ver" ]; then
+            print_status "update $client" "skip (not installed)"
+            continue
+        fi
+        latest_ver=$(discord_client_latest_version "$client")
+        if [ -z "$latest_ver" ]; then
+            log_to_both "Could not determine latest $client version"
+            false; print_status "update $client"
+        elif [ "$installed_ver" = "$latest_ver" ]; then
+            print_status "update $client" "skip (up to date: $installed_ver)"
+        else
+            log_to_both "Updating $client ($installed_ver -> $latest_ver)..."
+            deb_url=$(discord_client_deb_url "$client") && run_silent install_deb_from_url "$deb_url"
+            print_status "update $client (to $latest_ver)"
+        fi
+    done
 
     # Flatpak packages
     if command -v flatpak &>/dev/null; then

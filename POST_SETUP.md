@@ -52,7 +52,7 @@ This checklist outlines manual configuration steps that might be necessary after
 - [ ] **VS Code Settings Sync**:
     - If you use VS Code's Settings Sync feature, ensure it's enabled and configured to sync with your GitHub or Microsoft account.
 - [ ] **Discord**:
-    - Launch Discord (Flatpak).
+    - Launch Vesktop or Discord (whichever you picked during setup; `Alt+D` toggles it).
     - Log in with your Discord credentials.
 - [ ] **Miniconda/Conda Environments**:
     - If you use Conda for managing Python environments, you might need to create or activate specific environments for your projects.

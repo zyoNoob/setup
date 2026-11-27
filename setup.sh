@@ -416,6 +416,75 @@ install_cliproxyapi() {
     fi
 }
 
+# Discord client helpers (desktop only)
+# Both clients come from upstream .deb packages; the package name matches the
+# binary and the X11 window class, which is what the i3 scratchpad keys off.
+DISCORD_CLIENT=""
+
+# Pick the client to install: SETUP_DISCORD_CLIENT=vesktop|discord skips the
+# prompt. Without a TTY, or after 30s with no answer, Vesktop is used.
+select_discord_client() {
+    local choice="${SETUP_DISCORD_CLIENT:-}"
+    if [ -z "$choice" ] && [ -t 0 ]; then
+        log_to_console "Discord client: [1] Vesktop (default)  [2] Discord"
+        read -r -t 30 -p "Select [1/2]: " choice
+        echo
+    fi
+    case "${choice,,}" in
+        ""|1|vesktop ) DISCORD_CLIENT="vesktop" ;;
+        2|discord )    DISCORD_CLIENT="discord" ;;
+        * )
+            log_to_both "WARNING: unrecognized Discord client '$choice' (expected 'vesktop' or 'discord'), using vesktop"
+            DISCORD_CLIENT="vesktop"
+            ;;
+    esac
+    log_to_both "Discord client: $DISCORD_CLIENT"
+}
+
+# Print the .deb download URL for the latest release of a client, or fail.
+discord_client_deb_url() {
+    case "$1" in
+        vesktop )
+            local arch
+            arch=$(dpkg --print-architecture) || return 1
+            curl -fsSL "https://api.github.com/repos/Vencord/Vesktop/releases/latest" \
+                | grep -Po '"browser_download_url": *"\K[^"]*_'"$arch"'\.deb(?=")' \
+                | head -n 1 | grep . ;;
+        discord )
+            echo "https://discord.com/api/download?platform=linux&format=deb" ;;
+        * ) return 1 ;;
+    esac
+}
+
+# Download a .deb and install it through apt so dependencies are resolved.
+install_deb_from_url() {
+    local url="$1" tmp rc=1
+    tmp=$(mktemp -d) || return 1
+    # apt's _apt sandbox user must be able to read the file
+    chmod 755 "$tmp"
+    if curl -fsSL "$url" -o "$tmp/package.deb"; then
+        sudo DEBIAN_FRONTEND=noninteractive apt install -y "$tmp/package.deb" && rc=0
+    fi
+    rm -rf "$tmp"
+    return $rc
+}
+
+install_discord_client() {
+    local client="$DISCORD_CLIENT" url
+    if pkg_is_installed "$client"; then
+        print_status "install $client" skip
+    else
+        url=$(discord_client_deb_url "$client") && run_silent install_deb_from_url "$url"
+        print_status "install $client"
+    fi
+
+    # Earlier versions of this script installed Discord from Flatpak; leave it
+    # in place (it holds user data) but point out that it is now redundant.
+    if command -v flatpak &>/dev/null && flatpak info com.discordapp.Discord &>/dev/null; then
+        log_to_both "NOTE: Flatpak Discord is still installed and no longer used; remove with: flatpak uninstall com.discordapp.Discord"
+    fi
+}
+
 # ========================================
 # Initial System Setup
 # ========================================
@@ -708,16 +777,8 @@ install_essential_packages() {
             print_status "install flatseal" skip
         fi
 
-        # Install Discord
-        if ! flatpak list | grep -q com.discordapp.Discord; then
-            run_silent flatpak install -y flathub com.discordapp.Discord
-            run_silent flatpak override --user --env=XCURSOR_PATH= com.discordapp.Discord
-            print_status "install discord"
-        else
-            # Ensure environment variables are set even if Discord is already installed
-            run_silent flatpak override --user --env=XCURSOR_PATH= com.discordapp.Discord
-            print_status "install discord" skip
-        fi
+        # Install Discord client (Vesktop or Discord .deb, see select_discord_client)
+        install_discord_client
 
         # Install Bolt (RS3 Launcher)
         if ! flatpak list | grep -q com.adamcake.Bolt; then
@@ -2283,6 +2344,11 @@ main() {
         log_to_both "Environment: Ubuntu Server (headless)"
     else
         log_to_both "Environment: Ubuntu Desktop"
+    fi
+
+    # Ask up front so the prompt doesn't stall the run halfway through
+    if ! is_server; then
+        select_discord_client
     fi
 
     initial_system_setup
