@@ -1,17 +1,17 @@
 [[plugin.deps]]
 use = "yazi-rs/plugins:chmod"
-rev = "4dc7f1b"
+rev = "1ef5fe0"
 hash = "87472b05a8c420100f6a2b9cde1e7746"
 
 [[plugin.deps]]
 use = "uhs-robert/sshfs"
-rev = "a8b8903"
-hash = "8c1b36103121a66b37308afaf7124575"
+rev = "24a3c46"
+hash = "3021508e0a3ad98d865fc3c3a6d1439f"
 
 [[plugin.deps]]
 use = "ndtoan96/ouch"
-rev = "cfe4f50"
-hash = "eff5702573b6cfba61e4ac8b1969629a"
+rev = "596b666"
+hash = "c2f4f4aca257dcceafa9e3b828dbf1c9"
 
 [[plugin.deps]]
 use = "KKV9/compress"
@@ -20,13 +20,13 @@ hash = "868db729374b97871bc30b96d0e9061f"
 
 [[plugin.deps]]
 use = "yazi-rs/plugins:zoom"
-rev = "4dc7f1b"
-hash = "e8e279463ee99c940e6945a14cf4aa9e"
+rev = "1ef5fe0"
+hash = "558bbb58e3dd36d488280a8f10e7b904"
 
 [[plugin.deps]]
 use = "boydaihungst/gvfs"
-rev = "a85d659"
-hash = "1866f00532ba80f895544f7348e89e53"
+rev = "c92953c"
+hash = "d1e8d33ed36d339d5588f036dc3a9204"
 
 [[plugin.deps]]
 use = "AnirudhG07/plugins-yazi:copy-file-contents"
@@ -35,10 +35,10 @@ hash = "421263a8558fbd2fdb07a75f074cc6e3"
 
 [[flavor.deps]]
 use = "yazi-rs/flavors:dracula"
-rev = "20b47bf"
-hash = "40136c9a02e166067a36d9ad618887f2"
+rev = "38c08d8"
+hash = "4879c0dfb12f728c92c09e8749728f6f"
 
 [[flavor.deps]]
 use = "yazi-rs/flavors:catppuccin-mocha"
-rev = "20b47bf"
-hash = "ce320f877fe709b189433941aba747c4"
+rev = "38c08d8"
+hash = "57d33c9c6107017bf8afc8df186356c5"
