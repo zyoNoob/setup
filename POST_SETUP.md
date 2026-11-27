@@ -54,6 +54,9 @@ This checklist outlines manual configuration steps that might be necessary after
 - [ ] **Discord**:
     - Launch Vesktop or Discord (whichever you picked during setup; `Alt+D` toggles it).
     - Log in with your Discord credentials.
+- [ ] **Apple Music (Sidra)**:
+    - Press `Alt+M` (twice on first launch: the window starts hidden in the scratchpad) and sign in with your Apple ID.
+    - `Alt+Shift+M` now opens spotify_player.
 - [ ] **Miniconda/Conda Environments**:
     - If you use Conda for managing Python environments, you might need to create or activate specific environments for your projects.
     - Example: `conda create --name myenv python=3.9`

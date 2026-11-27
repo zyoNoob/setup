@@ -485,6 +485,50 @@ install_discord_client() {
     fi
 }
 
+# Sidra (Apple Music client) helpers (desktop only)
+# Installed from Wimpy's World signed APT repo, so apt upgrade keeps it current.
+WIMPYSWORLD_KEYRING="/etc/apt/keyrings/wimpysworld.gpg"
+WIMPYSWORLD_SOURCES="/etc/apt/sources.list.d/wimpysworld.sources"
+WIMPYSWORLD_FINGERPRINT="B39939A127C7A8D338F53A3AE132098A87DB88E0"
+
+# Add the repo after checking the signing key against the published fingerprint.
+setup_wimpysworld_repo() {
+    local tmp fpr rc=1
+    tmp=$(mktemp) || return 1
+    if curl -fsSL "https://apt.wimpys.world/keys/wimpysworld.gpg" -o "$tmp"; then
+        fpr=$(gpg --show-keys --with-colons "$tmp" 2>/dev/null | awk -F: '/^fpr:/ { print $10; exit }')
+        if [ "$fpr" = "$WIMPYSWORLD_FINGERPRINT" ]; then
+            sudo install -d -m 0755 /etc/apt/keyrings && \
+            sudo install -m 0644 "$tmp" "$WIMPYSWORLD_KEYRING" && \
+            printf '%s\n' \
+                "Types: deb" \
+                "URIs: https://apt.wimpys.world" \
+                "Suites: stable" \
+                "Components: main" \
+                "Architectures: $(dpkg --print-architecture)" \
+                "Signed-By: $WIMPYSWORLD_KEYRING" \
+                | sudo tee "$WIMPYSWORLD_SOURCES" >/dev/null && \
+            sudo apt-get update && rc=0
+        else
+            echo "wimpysworld signing key fingerprint mismatch: expected $WIMPYSWORLD_FINGERPRINT, got '${fpr:-none}'"
+        fi
+    fi
+    rm -f "$tmp"
+    return $rc
+}
+
+install_sidra() {
+    if pkg_is_installed sidra; then
+        print_status "install sidra" skip
+        return 0
+    fi
+    if [ ! -f "$WIMPYSWORLD_SOURCES" ]; then
+        run_silent setup_wimpysworld_repo
+        print_status "add wimpysworld apt repo" || return 1
+    fi
+    install_package sidra
+}
+
 # ========================================
 # Initial System Setup
 # ========================================
@@ -779,6 +823,9 @@ install_essential_packages() {
 
         # Install Discord client (Vesktop or Discord .deb, see select_discord_client)
         install_discord_client
+
+        # Install Sidra (Apple Music client)
+        install_sidra
 
         # Install Bolt (RS3 Launcher)
         if ! flatpak list | grep -q com.adamcake.Bolt; then

@@ -5,7 +5,7 @@
 
 # List of named scratchpad instances and classes to exclude
 NAMED_INSTANCES="scratchpad-terminal|scratchpad-music|scratchpad-monitor|scratchpad-files"
-NAMED_CLASSES="gnome-calculator|discord|vesktop|obsidian"
+NAMED_CLASSES="gnome-calculator|discord|vesktop|obsidian|sidra"
 
 # Get the first generic scratchpad window (not in our named list)
 WINDOW_ID=$(i3-msg -t get_tree | jq -r '
