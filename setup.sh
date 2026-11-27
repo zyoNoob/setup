@@ -529,6 +529,32 @@ install_sidra() {
     install_package sidra
 }
 
+# AppleMusicDRP (Apple Music rich presence Vencord plugin) helpers (desktop only)
+# Its own installer brings its private Node/pnpm, builds Vencord with the
+# plugin and wires it into the chosen client without replacing anything.
+# Exit code 3 means Vesktop is running and has to be closed first.
+AMDRP_INSTALL_URL="https://raw.githubusercontent.com/zyoNoob/AppleMusicDRP/main/install.sh"
+
+run_amdrp_installer() {
+    bash -c 'set -o pipefail; curl -fsSL "$1" | sh -s -- "${@:2}"' -- "$AMDRP_INSTALL_URL" "$@"
+}
+
+install_applemusicdrp() {
+    local target code
+    case "$DISCORD_CLIENT" in
+        vesktop ) target="vesktop" ;;
+        discord ) target="stable" ;;
+        * ) print_status "install applemusicdrp" "skip (no discord client)"; return 0 ;;
+    esac
+    run_silent run_amdrp_installer --target "$target" --yes
+    code=$?
+    if [ "$code" -eq 3 ]; then
+        print_status "install applemusicdrp" "skip (close Vesktop and rerun)"
+    else
+        (exit "$code"); print_status "install applemusicdrp"
+    fi
+}
+
 # ========================================
 # Initial System Setup
 # ========================================
@@ -826,6 +852,9 @@ install_essential_packages() {
 
         # Install Sidra (Apple Music client)
         install_sidra
+
+        # Install the AppleMusicDRP plugin into the chosen Discord client
+        install_applemusicdrp
 
         # Install Bolt (RS3 Launcher)
         if ! flatpak list | grep -q com.adamcake.Bolt; then

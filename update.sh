@@ -123,6 +123,13 @@ SETUP_DIR="$HOME/workspace/setup"
 COMPILED_PROGRAMS_DIR="$HOME/workspace/compiled-programs"
 CLIPROXYAPI_DIR="$HOME/.local/bin/cliproxyapi"
 
+# AppleMusicDRP plugin installer (mirrors setup.sh)
+AMDRP_INSTALL_URL="https://raw.githubusercontent.com/zyoNoob/AppleMusicDRP/main/install.sh"
+
+run_amdrp_installer() {
+    bash -c 'set -o pipefail; curl -fsSL "$1" | sh -s -- "${@:2}"' -- "$AMDRP_INSTALL_URL" "$@"
+}
+
 # CLIProxyAPI helpers (mirrors setup.sh)
 cliproxyapi_latest_release() {
     local arch
@@ -715,6 +722,21 @@ main() {
         run_silent rm -rf "$aws_tmp"
     else
         print_status "update aws cli" "skip (not installed)"
+    fi
+
+    # AppleMusicDRP (plugin rebuild/repair). Vencord's own updater handles routine
+    # updates; rerunning the installer also fixes a failed one.
+    if [ -f "${XDG_DATA_HOME:-$HOME/.local/share}/AppleMusicDRP/state.json" ]; then
+        log_to_both "Updating AppleMusicDRP..."
+        run_silent run_amdrp_installer --yes
+        local amdrp_code=$?
+        if [ "$amdrp_code" -eq 3 ]; then
+            print_status "update applemusicdrp" "skip (close Vesktop and rerun)"
+        else
+            (exit "$amdrp_code"); print_status "update applemusicdrp"
+        fi
+    else
+        print_status "update applemusicdrp" "skip (not installed)"
     fi
 
     # Discord clients (Vesktop / Discord .deb)
