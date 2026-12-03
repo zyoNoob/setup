@@ -103,9 +103,14 @@ for_window [instance="scratchpad-terminal"] floating enable, border pixel 0, res
 bindsym $mod+grave exec --no-startup-id ~/.config/scripts/scratchpad.sh terminal tmux new-session -A -s dropdown
 
 ## Named Scratchpads - Applications
-# Music Player (spotify_player) - 90% screen coverage, 16:9
+# Apple Music (Sidra) - 90% screen coverage, 16:9
+# Title pins this to the main window (always "Sidra"), so Settings opens normally
+for_window [class="(?i)^sidra$" title="^Sidra$"] floating enable, border pixel 0, resize set 2592 1458, move position center, move scratchpad
+bindsym $mod+m exec --no-startup-id ~/.config/scripts/scratchpad.sh sidra --gui sidra
+
+# Spotify (spotify_player) - 90% screen coverage, 16:9
 for_window [instance="scratchpad-music"] floating enable, border pixel 0, resize set 2592 1458, move position center, move scratchpad
-bindsym $mod+m exec --no-startup-id ~/.config/scripts/scratchpad.sh music spotify_player
+bindsym $mod+Shift+m exec --no-startup-id ~/.config/scripts/scratchpad.sh music spotify_player
 
 # System Monitor (btop) - 90% screen coverage, 16:9
 for_window [instance="scratchpad-monitor"] floating enable, border pixel 0, resize set 2592 1458, move position center, move scratchpad
@@ -115,9 +120,9 @@ bindsym $mod+p exec --no-startup-id ~/.config/scripts/scratchpad.sh monitor btop
 for_window [class="gnome-calculator"] floating enable, border pixel 0, resize set 2592 1458, move position center, move scratchpad
 bindsym $mod+c exec --no-startup-id ~/.config/scripts/scratchpad.sh gnome-calculator --gui gnome-calculator
 
-# Discord - 90% screen coverage, 16:9
-for_window [class="discord"] floating enable, border pixel 0, resize set 2592 1458, move position center, move scratchpad
-bindsym $mod+d exec --no-startup-id ~/.config/scripts/scratchpad.sh discord --gui flatpak run com.discordapp.Discord
+# Discord (Vesktop or Discord) - 90% screen coverage, 16:9
+for_window [class="^(vesktop|discord)$"] floating enable, border pixel 0, resize set 2592 1458, move position center, move scratchpad
+bindsym $mod+d exec --no-startup-id ~/.config/scripts/discord.sh
 
 # Notes (Obsidian) - 90% screen coverage, 16:9
 for_window [class="obsidian"] floating enable, border pixel 0, resize set 2592 1458, move position center, move scratchpad
@@ -264,7 +269,8 @@ for_window [class="^.*"] border pixel 3
 # Scratchpad window borders - 1px
 for_window [instance="^scratchpad-"] border pixel 1
 for_window [class="gnome-calculator"] border pixel 1
-for_window [class="discord"] border pixel 1
+for_window [class="^(vesktop|discord)$"] border pixel 1
+for_window [class="(?i)^sidra$" title="^Sidra$"] border pixel 1
 for_window [class="obsidian"] border pixel 1
 
 # Set inner/outer gaps
