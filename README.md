@@ -46,7 +46,5 @@ SETUP_DISCORD_CLIENT=vesktop bash /tmp/setup.sh
 `Alt+D` in i3 toggles whichever one is installed (Discord wins if both are).
 `update.sh` reinstalls the `.deb` when a newer release is out.
 
-The [AppleMusicDRP](https://github.com/zyoNoob/AppleMusicDRP) plugin (Apple Music rich presence and
-player controls, reading [Sidra](https://github.com/wimpysworld/sidra) on Linux) is installed into
-the chosen client by its own installer. It adds to the client's Vencord rather than replacing it, and
-`update.sh` reruns it to repair or update. Enable it in Settings → Vencord → Plugins.
+Apple Music rich presence comes from [Sidra](https://github.com/wimpysworld/sidra) itself: turn on its
+Discord option. It needs no client plugin.
