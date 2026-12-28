@@ -421,21 +421,21 @@ install_cliproxyapi() {
 # binary and the X11 window class, which is what the i3 scratchpad keys off.
 DISCORD_CLIENT=""
 
-# Pick the client to install: SETUP_DISCORD_CLIENT=vesktop|discord skips the
-# prompt. Without a TTY, or after 30s with no answer, Vesktop is used.
+# Pick the client to install: SETUP_DISCORD_CLIENT=discord|vesktop skips the
+# prompt. Without a TTY, or after 30s with no answer, Discord is used.
 select_discord_client() {
     local choice="${SETUP_DISCORD_CLIENT:-}"
     if [ -z "$choice" ] && [ -t 0 ]; then
-        log_to_console "Discord client: [1] Vesktop (default)  [2] Discord"
+        log_to_console "Discord client: [1] Discord (default)  [2] Vesktop"
         read -r -t 30 -p "Select [1/2]: " choice
         echo
     fi
     case "${choice,,}" in
-        ""|1|vesktop ) DISCORD_CLIENT="vesktop" ;;
-        2|discord )    DISCORD_CLIENT="discord" ;;
+        ""|1|discord ) DISCORD_CLIENT="discord" ;;
+        2|vesktop )    DISCORD_CLIENT="vesktop" ;;
         * )
-            log_to_both "WARNING: unrecognized Discord client '$choice' (expected 'vesktop' or 'discord'), using vesktop"
-            DISCORD_CLIENT="vesktop"
+            log_to_both "WARNING: unrecognized Discord client '$choice' (expected 'discord' or 'vesktop'), using discord"
+            DISCORD_CLIENT="discord"
             ;;
     esac
     log_to_both "Discord client: $DISCORD_CLIENT"

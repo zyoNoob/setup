@@ -33,17 +33,17 @@ stack on disk can otherwise make a server look like a desktop.
 
 ### Choosing the Discord client
 
-On desktop installs the script asks whether to install
-[Vesktop](https://github.com/Vencord/Vesktop) (default) or the official Discord
-client, both from their upstream `.deb`. Set `SETUP_DISCORD_CLIENT` to skip the
+On desktop installs the script asks whether to install the official Discord
+client (default) or [Vesktop](https://github.com/Vencord/Vesktop), both from
+their upstream `.deb`. Set `SETUP_DISCORD_CLIENT` to skip the
 prompt:
 
 ```
-SETUP_DISCORD_CLIENT=vesktop bash /tmp/setup.sh
 SETUP_DISCORD_CLIENT=discord bash /tmp/setup.sh
+SETUP_DISCORD_CLIENT=vesktop bash /tmp/setup.sh
 ```
 
-`Alt+D` in i3 toggles whichever one is installed (Vesktop wins if both are).
+`Alt+D` in i3 toggles whichever one is installed (Discord wins if both are).
 `update.sh` reinstalls the `.deb` when a newer release is out.
 
 The [AppleMusicDRP](https://github.com/zyoNoob/AppleMusicDRP) plugin (Apple Music rich presence and
